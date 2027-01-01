@@ -18,6 +18,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents })
     });
     const data = await r.json();
+    console.log(JSON.stringify(data));
     const reply = data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text;
     res.status(200).json({ reply: reply || 'Sorry, I could not answer that.' });
   } catch (e) {
