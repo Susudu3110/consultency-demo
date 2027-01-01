@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Inquiry Assistant Demo</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f4efe8;margin:0;display:flex;justify-content:center}
+  .box{width:100%;max-width:440px;height:100vh;display:flex;flex-direction:column;background:#fff}
+  header{padding:14px 16px;background:#1f3a34;color:#fff;font-weight:600}
+  #log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:80%;padding:10px 12px;border-radius:14px;line-height:1.4;white-space:pre-wrap}
+  .bot{background:#eee7dc;align-self:flex-start}
+  .me{background:#1f3a34;color:#fff;align-self:flex-end}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid #ddd}
+  input{flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+  button{padding:12px 16px;border:0;border-radius:10px;background:#c8893b;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="box">
+  <header>Study Abroad Assistant (demo)</header>
+  <div id="log"><div class="m bot">Hi! I can help you plan studying abroad. Which country are you thinking about?</div></div>
+  <form id="f"><input id="t" placeholder="Type a message" autocomplete="off"><button>Send</button></form>
+</div>
+<script>
+const log=document.getElementById('log'),f=document.getElementById('f'),t=document.getElementById('t');
+const history=[];
+function add(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const text=t.value.trim(); if(!text) return;
+  t.value=''; add(text,'me'); history.push({role:'user',text});
+  const wait=add('...','bot');
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({history})});
+    const data=await r.json();
+    wait.textContent=data.reply||'Sorry, something went wrong.';
+    history.push({role:'model',text:wait.textContent});
+  }catch(err){wait.textContent='Network error.'}
+});
+</script>
+</body>
+</html>
