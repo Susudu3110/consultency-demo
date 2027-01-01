@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     const data = await r.json();
     console.log(JSON.stringify(data));
     const reply = data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text;
-    res.status(200).json({ reply: reply || 'Sorry, I could not answer that.' });
+    res.status(200).json({ reply: reply || JSON.stringify(data) });
   } catch (e) {
     res.status(500).json({ reply: 'Server error.' });
   }
